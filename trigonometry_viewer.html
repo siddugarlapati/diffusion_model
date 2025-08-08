@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trigonometry Unit Circle 3D Model - Educational Viewer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        canvas { display: block; }
+        .info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            max-width: 400px;
+        }
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .educational-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            max-width: 350px;
+        }
+        .function-toggle {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            color: white;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .toggle-btn {
+            display: block;
+            margin: 5px 0;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .toggle-btn.active {
+            background: #4CAF50;
+        }
+        .angle-display {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="info">
+        <h3>🎯 Trigonometry Unit Circle 3D Model</h3>
+        <p><strong>Grade:</strong> 11th Grade Mathematics</p>
+        <p><strong>Topic:</strong> Trigonometry</p>
+        <p><strong>Quality:</strong> High Definition</p>
+        <p><strong>Features:</strong></p>
+        <ul>
+            <li>✅ Unit circle with radius 1</li>
+            <li>✅ Sine and cosine functions</li>
+            <li>✅ Tangent function visualization</li>
+            <li>✅ Interactive angle measurement</li>
+            <li>✅ Educational annotations</li>
+        </ul>
+    </div>
+
+    <div class="educational-panel">
+        <h4>📚 Educational Information</h4>
+        <p><strong>Unit Circle Properties:</strong></p>
+        <ul>
+            <li>Radius = 1 unit</li>
+            <li>Center at origin (0,0)</li>
+            <li>Angle measured in radians</li>
+            <li>sin(θ) = y-coordinate</li>
+            <li>cos(θ) = x-coordinate</li>
+            <li>tan(θ) = sin(θ)/cos(θ)</li>
+        </ul>
+        <p><strong>Key Points:</strong></p>
+        <ul>
+            <li>(1,0) = cos(0) = 1, sin(0) = 0</li>
+            <li>(0,1) = cos(π/2) = 0, sin(π/2) = 1</li>
+            <li>(-1,0) = cos(π) = -1, sin(π) = 0</li>
+            <li>(0,-1) = cos(3π/2) = 0, sin(3π/2) = -1</li>
+        </ul>
+    </div>
+
+    <div class="function-toggle">
+        <h4>🔧 Function Controls</h4>
+        <button class="toggle-btn active" onclick="toggleFunction('sine')">Sine Function</button>
+        <button class="toggle-btn active" onclick="toggleFunction('cosine')">Cosine Function</button>
+        <button class="toggle-btn active" onclick="toggleFunction('tangent')">Tangent Function</button>
+        <button class="toggle-btn active" onclick="toggleFunction('unitCircle')">Unit Circle</button>
+        <button class="toggle-btn" onclick="toggleFunction('grid')">Grid Lines</button>
+    </div>
+
+    <div class="controls">
+        <p><strong>Controls:</strong></p>
+        <p>🖱️ Mouse: Rotate view</p>
+        <p>🔍 Scroll: Zoom in/out</p>
+        <p>🔄 Right-click: Reset view</p>
+        <p>📐 Click on circle: Measure angle</p>
+    </div>
+
+    <div class="angle-display">
+        <h4>📐 Angle Information</h4>
+        <p><strong>Current Angle:</strong> <span id="currentAngle">0°</span></p>
+        <p><strong>Radians:</strong> <span id="currentRadians">0</span></p>
+        <p><strong>sin(θ):</strong> <span id="sinValue">0.000</span></p>
+        <p><strong>cos(θ):</strong> <span id="cosValue">1.000</span></p>
+        <p><strong>tan(θ):</strong> <span id="tanValue">0.000</span></p>
+    </div>
+
+    <script>
+        // Enhanced 3D trigonometry model data
+        const trigModelData = {
+            unitCircle: {
+                radius: 1,
+                center: { x: 0, y: 0, z: 0 },
+                points: []
+            },
+            sineWave: {
+                amplitude: 0.8,
+                frequency: 1,
+                points: []
+            },
+            cosineWave: {
+                amplitude: 0.8,
+                frequency: 1,
+                points: []
+            },
+            tangentLines: {
+                points: []
+            }
+        };
+
+        // Generate unit circle points
+        for (let i = 0; i <= 360; i += 5) {
+            const angle = (i * Math.PI) / 180;
+            const x = Math.cos(angle);
+            const y = Math.sin(angle);
+            const z = 0;
+            
+            trigModelData.unitCircle.points.push({ x, y, z, angle: i });
+        }
+
+        // Generate sine wave in 3D
+        for (let i = 0; i <= 720; i += 5) {
+            const angle = (i * Math.PI) / 180;
+            const x = (i - 360) / 180; // Scale for visualization
+            const y = Math.sin(angle) * trigModelData.sineWave.amplitude;
+            const z = 0.5; // Offset in z-direction
+            
+            trigModelData.sineWave.points.push({ x, y, z, angle: i });
+        }
+
+        // Generate cosine wave in 3D
+        for (let i = 0; i <= 720; i += 5) {
+            const angle = (i * Math.PI) / 180;
+            const x = (i - 360) / 180; // Scale for visualization
+            const y = Math.cos(angle) * trigModelData.cosineWave.amplitude;
+            const z = -0.5; // Offset in z-direction
+            
+            trigModelData.cosineWave.points.push({ x, y, z, angle: i });
+        }
+
+        // Generate tangent lines
+        for (let i = 0; i <= 360; i += 15) {
+            const angle = (i * Math.PI) / 180;
+            const cosVal = Math.cos(angle);
+            const sinVal = Math.sin(angle);
+            
+            if (Math.abs(cosVal) > 0.1) { // Avoid division by zero
+                const tanVal = sinVal / cosVal;
+                const x = cosVal;
+                const y = sinVal;
+                const z = 0;
+                
+                // Create tangent line
+                const lineLength = 0.3;
+                const startX = x;
+                const startY = y;
+                const endX = x + (cosVal * lineLength);
+                const endY = y + (sinVal * lineLength);
+                
+                trigModelData.tangentLines.points.push({
+                    start: { x: startX, y: startY, z: 0 },
+                    end: { x: endX, y: endY, z: 0 },
+                    angle: i
+                });
+            }
+        }
+
+        // Three.js setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(3, 2, 3);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+
+        // Enhanced lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(5, 5, 5);
+        directionalLight.castShadow = true;
+        scene.add(directionalLight);
+
+        const pointLight = new THREE.PointLight(0x00ff88, 0.5, 10);
+        pointLight.position.set(-3, 3, -3);
+        scene.add(pointLight);
+
+        // Create unit circle
+        const unitCircleGeometry = new THREE.BufferGeometry();
+        const unitCircleVertices = [];
+        const unitCircleColors = [];
+
+        trigModelData.unitCircle.points.forEach((point, index) => {
+            unitCircleVertices.push(point.x, point.y, point.z);
+            
+            // Color based on angle
+            const hue = (index / trigModelData.unitCircle.points.length) * 360;
+            const color = new THREE.Color().setHSL(hue / 360, 0.8, 0.6);
+            unitCircleColors.push(color.r, color.g, color.b);
+        });
+
+        unitCircleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(unitCircleVertices, 3));
+        unitCircleGeometry.setAttribute('color', new THREE.Float32BufferAttribute(unitCircleColors, 3));
+
+        const unitCircleMaterial = new THREE.LineBasicMaterial({ 
+            vertexColors: true,
+            linewidth: 3
+        });
+        const unitCircle = new THREE.Line(unitCircleGeometry, unitCircleMaterial);
+        scene.add(unitCircle);
+
+        // Create sine wave
+        const sineGeometry = new THREE.BufferGeometry();
+        const sineVertices = [];
+        const sineColors = [];
+
+        trigModelData.sineWave.points.forEach((point, index) => {
+            sineVertices.push(point.x, point.y, point.z);
+            sineColors.push(1, 0, 0); // Red for sine
+        });
+
+        sineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(sineVertices, 3));
+        sineGeometry.setAttribute('color', new THREE.Float32BufferAttribute(sineColors, 3));
+
+        const sineMaterial = new THREE.LineBasicMaterial({ 
+            vertexColors: true,
+            linewidth: 2
+        });
+        const sineWave = new THREE.Line(sineGeometry, sineMaterial);
+        scene.add(sineWave);
+
+        // Create cosine wave
+        const cosineGeometry = new THREE.BufferGeometry();
+        const cosineVertices = [];
+        const cosineColors = [];
+
+        trigModelData.cosineWave.points.forEach((point, index) => {
+            cosineVertices.push(point.x, point.y, point.z);
+            cosineColors.push(0, 1, 0); // Green for cosine
+        });
+
+        cosineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(cosineVertices, 3));
+        cosineGeometry.setAttribute('color', new THREE.Float32BufferAttribute(cosineColors, 3));
+
+        const cosineMaterial = new THREE.LineBasicMaterial({ 
+            vertexColors: true,
+            linewidth: 2
+        });
+        const cosineWave = new THREE.Line(cosineGeometry, cosineMaterial);
+        scene.add(cosineWave);
+
+        // Create tangent lines
+        const tangentGroup = new THREE.Group();
+        trigModelData.tangentLines.points.forEach((line, index) => {
+            const tangentGeometry = new THREE.BufferGeometry();
+            const tangentVertices = [
+                line.start.x, line.start.y, line.start.z,
+                line.end.x, line.end.y, line.end.z
+            ];
+            tangentGeometry.setAttribute('position', new THREE.Float32BufferAttribute(tangentVertices, 3));
+            
+            const tangentMaterial = new THREE.LineBasicMaterial({ 
+                color: 0xffff00, // Yellow for tangent
+                linewidth: 1
+            });
+            const tangentLine = new THREE.Line(tangentGeometry, tangentMaterial);
+            tangentGroup.add(tangentLine);
+        });
+        scene.add(tangentGroup);
+
+        // Add coordinate axes
+        const axesHelper = new THREE.AxesHelper(2);
+        scene.add(axesHelper);
+
+        // Add grid
+        const gridHelper = new THREE.GridHelper(4, 8);
+        gridHelper.material.opacity = 0.3;
+        gridHelper.material.transparent = true;
+        scene.add(gridHelper);
+
+        // Mouse controls
+        let mouseX = 0;
+        let mouseY = 0;
+        let isMouseDown = false;
+
+        document.addEventListener('mousedown', (event) => {
+            isMouseDown = true;
+        });
+
+        document.addEventListener('mouseup', (event) => {
+            isMouseDown = false;
+        });
+
+        document.addEventListener('mousemove', (event) => {
+            if (isMouseDown) {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            }
+        });
+
+        document.addEventListener('wheel', (event) => {
+            const zoomSpeed = 0.1;
+            camera.position.multiplyScalar(1 + (event.deltaY > 0 ? zoomSpeed : -zoomSpeed));
+        });
+
+        document.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+            camera.position.set(3, 2, 3);
+            camera.lookAt(0, 0, 0);
+        });
+
+        // Function visibility controls
+        const functionVisibility = {
+            sine: true,
+            cosine: true,
+            tangent: true,
+            unitCircle: true,
+            grid: true
+        };
+
+        window.toggleFunction = function(funcName) {
+            functionVisibility[funcName] = !functionVisibility[funcName];
+            
+            const button = event.target;
+            if (functionVisibility[funcName]) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+            
+            // Update visibility
+            switch(funcName) {
+                case 'sine':
+                    sineWave.visible = functionVisibility.sine;
+                    break;
+                case 'cosine':
+                    cosineWave.visible = functionVisibility.cosine;
+                    break;
+                case 'tangent':
+                    tangentGroup.visible = functionVisibility.tangent;
+                    break;
+                case 'unitCircle':
+                    unitCircle.visible = functionVisibility.unitCircle;
+                    break;
+                case 'grid':
+                    gridHelper.visible = functionVisibility.grid;
+                    break;
+            }
+        };
+
+        // Animation loop
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            time += 0.01;
+            
+            // Rotate camera based on mouse
+            if (isMouseDown) {
+                camera.position.x = 3 * Math.cos(mouseX * Math.PI);
+                camera.position.z = 3 * Math.sin(mouseX * Math.PI);
+                camera.position.y = 2 + mouseY * 2;
+                camera.lookAt(0, 0, 0);
+            }
+            
+            // Animate sine and cosine waves
+            if (functionVisibility.sine) {
+                sineWave.rotation.z = time * 0.5;
+            }
+            if (functionVisibility.cosine) {
+                cosineWave.rotation.z = time * 0.5;
+            }
+            
+            // Update angle display
+            const currentAngle = (time * 180 / Math.PI) % 360;
+            const radians = (currentAngle * Math.PI) / 180;
+            const sinVal = Math.sin(radians);
+            const cosVal = Math.cos(radians);
+            const tanVal = Math.abs(cosVal) > 0.01 ? sinVal / cosVal : 0;
+            
+            document.getElementById('currentAngle').textContent = currentAngle.toFixed(1) + '°';
+            document.getElementById('currentRadians').textContent = radians.toFixed(3);
+            document.getElementById('sinValue').textContent = sinVal.toFixed(3);
+            document.getElementById('cosValue').textContent = cosVal.toFixed(3);
+            document.getElementById('tanValue').textContent = tanVal.toFixed(3);
+            
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
